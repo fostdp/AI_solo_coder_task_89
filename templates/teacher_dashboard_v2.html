@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>班级通知管理系统 - 教师后台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f5f5f5;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .tab-btn {
+            padding: 12px 24px;
+            font-size: 15px;
+            font-weight: 500;
+            color: #666;
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .tab-btn:hover {
+            border-color: #667eea;
+            color: #667eea;
+        }
+        
+        .tab-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: transparent;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+        
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .card-title::before {
+            content: '';
+            width: 4px;
+            height: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin-right: 12px;
+            border-radius: 2px;
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: 500;
+            color: white;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .btn-outline {
+            background: transparent;
+            color: #667eea;
+            border: 1px solid #667eea;
+        }
+        
+        .btn-outline:hover {
+            background: rgba(102, 126, 234, 0.05);
+            box-shadow: none;
+        }
+        
+        .btn-danger {
+            background: transparent;
+            color: #f44336;
+            border: 1px solid #f44336;
+        }
+        
+        .btn-danger:hover {
+            background: rgba(244, 67, 54, 0.05);
+            box-shadow: none;
+        }
+        
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: #555;
+            margin-bottom: 8px;
+        }
+        
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
+        }
+        
+        .form-textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .form-row .form-group {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .class-grid, .notification-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+        }
+        
+        .class-item, .notification-item {
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 18px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        
+        .class-item:hover, .notification-item:hover {
+            border-color: #667eea;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.15);
+        }
+        
+        .class-name, .notification-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        
+        .class-meta, .notification-meta {
+            font-size: 13px;
+            color: #999;
+            margin-bottom: 12px;
+        }
+        
+        .class-stats, .notification-stats {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 12px;
+            font-size: 13px;
+        }
+        
+        .stat-badge {
+            background: #f0f0f0;
+            padding: 4px 10px;
+            border-radius: 4px;
+            color: #666;
+        }
+        
+        .stat-badge.confirmed {
+            background: #e8f5e9;
+            color: #4CAF50;
+        }
+        
+        .stat-badge.unconfirmed {
+            background: #ffebee;
+            color: #f44336;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .student-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        
+        .student-table th, .student-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .student-table th {
+            font-weight: 600;
+            color: #333;
+            background: #fafafa;
+        }
+        
+        .student-table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+        
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 500px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: #999;
+            cursor: pointer;
+            padding: 0;
+            line-height: 1;
+        }
+        
+        .share-link {
+            background: #f8f9fa;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-size: 13px;
+            color: #666;
+            word-break: break-all;
+            margin-bottom: 15px;
+        }
+        
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: #333;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            z-index: 2000;
+            transition: transform 0.3s;
+        }
+        
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+        
+        .toast.success {
+            background: #4CAF50;
+        }
+        
+        .toast.error {
+            background: #f44336;
+        }
+        
+        .class-select-wrapper {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .class-select-wrapper .form-group {
+            margin-bottom: 0;
+            flex: 1;
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                padding: 15px;
+            }
+            
+            .header {
+                padding: 20px;
+                margin-bottom: 20px;
+            }
+            
+            .header h1 {
+                font-size: 22px;
+            }
+            
+            .tabs {
+                gap: 8px;
+            }
+            
+            .tab-btn {
+                padding: 10px 16px;
+                font-size: 14px;
+            }
+            
+            .card {
+                padding: 18px;
+            }
+            
+            .form-row {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .form-row .form-group {
+                min-width: auto;
+            }
+            
+            .class-grid, .notification-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .student-table {
+                font-size: 13px;
+            }
+            
+            .student-table th, .student-table td {
+                padding: 10px 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📢 班级通知管理系统</h1>
+            <p>按班级分组管理，高效追踪家长确认状态</p>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('classes')">📚 班级管理</button>
+            <button class="tab-btn" onclick="switchTab('students')">👥 学生名单</button>
+            <button class="tab-btn" onclick="switchTab('notifications')">📋 通知管理</button>
+            <button class="tab-btn" onclick="switchTab('create')">✏️ 发布通知</button>
+        </div>
+        
+        <div id="classes-tab" class="tab-content active">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">班级列表</h2>
+                    <button class="btn" onclick="openModal('addClassModal')">+ 新建班级</button>
+                </div>
+                <div id="classList" class="class-grid">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📚</div>
+                        <p>加载中...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="students-tab" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">学生名单</h2>
+                    <button class="btn" onclick="openModal('addStudentModal')">+ 添加学生</button>
+                </div>
+                <div class="class-select-wrapper">
+                    <div class="form-group" style="flex: 1;">
+                        <label class="form-label">选择班级</label>
+                        <select id="studentClassSelect" class="form-select" onchange="loadStudents()">
+                            <option value="">请先选择班级</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="studentList">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">👥</div>
+                        <p>请先选择班级</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="notifications-tab" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">已发布通知</h2>
+                </div>
+                <div id="notificationList" class="notification-grid">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📋</div>
+                        <p>加载中...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="create-tab" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">发布新通知</h2>
+                </div>
+                <form id="createNotificationForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">选择班级 *</label>
+                            <select id="createClassSelect" class="form-select" required>
+                                <option value="">请选择班级</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">通知标题 *</label>
+                        <input type="text" id="createTitle" class="form-input" placeholder="请输入通知标题" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">通知内容 *</label>
+                        <textarea id="createContent" class="form-input form-textarea" placeholder="请输入通知详情" required></textarea>
+                    </div>
+                    <button type="submit" class="btn">发布通知</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div id="addClassModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">新建班级</h3>
+                <button class="modal-close" onclick="closeModal('addClassModal')">&times;</button>
+            </div>
+            <form id="addClassForm">
+                <div class="form-group">
+                    <label class="form-label">班级名称 *</label>
+                    <input type="text" id="className" class="form-input" placeholder="如：一年级(1)班" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">学年 *</label>
+                        <select id="classSchoolYear" class="form-select" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">学期 *</label>
+                        <select id="classSemester" class="form-select" required>
+                            <option value="1">上学期</option>
+                            <option value="2">下学期</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="btn-group">
+                    <button type="button" class="btn btn-outline" onclick="closeModal('addClassModal')">取消</button>
+                    <button type="submit" class="btn">创建</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <div id="addStudentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">添加学生</h3>
+                <button class="modal-close" onclick="closeModal('addStudentModal')">&times;</button>
+            </div>
+            <form id="addStudentForm">
+                <div class="form-group">
+                    <label class="form-label">学生姓名 *</label>
+                    <input type="text" id="studentName" class="form-input" placeholder="请输入学生姓名" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">家长称呼（选填）</label>
+                    <input type="text" id="studentParentName" class="form-input" placeholder="如：张三爸爸、李四妈妈">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">联系电话（选填）</label>
+                    <input type="tel" id="studentPhone" class="form-input" placeholder="请输入家长联系电话">
+                </div>
+                <div class="btn-group">
+                    <button type="button" class="btn btn-outline" onclick="closeModal('addStudentModal')">取消</button>
+                    <button type="submit" class="btn">添加</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <div id="shareModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">通知发布成功！</h3>
+                <button class="modal-close" onclick="closeModal('shareModal')">&times;</button>
+            </div>
+            <p style="margin-bottom: 15px; color: #666; font-size: 14px;">请将以下链接发送给家长群：</p>
+            <div id="shareLink" class="share-link"></div>
+            <div class="btn-group">
+                <button class="btn btn-outline" onclick="copyLink()">复制链接</button>
+                <button class="btn" onclick="closeModal('shareModal')">确定</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="toast" class="toast"></div>
+    
+    <script>
+        let currentShareLink = '';
+        let currentClassId = null;
+        
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast ${type} show`;
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+        
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+        }
+        
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+        
+        function copyLink() {
+            navigator.clipboard.writeText(currentShareLink).then(() => {
+                showToast('链接已复制到剪贴板！', 'success');
+            }).catch(() => {
+                showToast('复制失败，请手动复制', 'error');
+            });
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            document.querySelector(`.tab-btn[onclick="switchTab('${tabName}')"]`).classList.add('active');
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+            
+            if (tabName === 'classes') loadClasses();
+            if (tabName === 'students') loadClassSelectForStudents();
+            if (tabName === 'notifications') loadNotifications();
+            if (tabName === 'create') loadClassSelectForCreate();
+        }
+        
+        async function loadSchoolYears() {
+            try {
+                const response = await fetch('/api/school-years');
+                const result = await response.json();
+                
+                if (result.success) {
+                    const select = document.getElementById('classSchoolYear');
+                    select.innerHTML = result.school_years.map(y => 
+                        `<option value="${y.school_year}">${y.school_year}学年</option>`
+                    ).join('');
+                }
+            } catch (error) {
+                console.error('加载学年失败:', error);
+            }
+        }
+        
+        async function loadClasses() {
+            try {
+                const response = await fetch('/teacher/classes');
+                const result = await response.json();
+                
+                const container = document.getElementById('classList');
+                
+                if (result.success && result.classes.length > 0) {
+                    container.innerHTML = result.classes.map(c => `
+                        <div class="class-item">
+                            <div class="class-name">${escapeHtml(c.name)}</div>
+                            <div class="class-meta">${c.school_year}学年 第${c.semester}学期</div>
+                            <div class="class-stats">
+                                <span class="stat-badge">👥 ${c.student_count} 名学生</span>
+                            </div>
+                            <div class="btn-group">
+                                <button class="btn btn-outline btn-small" onclick="viewClassStudents(${c.id})">查看学生</button>
+                                <button class="btn btn-danger btn-small" onclick="deleteClass(${c.id}, '${escapeHtml(c.name)}')">删除</button>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-state-icon">📚</div>
+                            <p>暂无班级，点击上方按钮创建</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('加载班级失败:', error);
+                showToast('加载班级失败', 'error');
+            }
+        }
+        
+        function viewClassStudents(classId) {
+            currentClassId = classId;
+            document.getElementById('studentClassSelect').value = classId;
+            switchTab('students');
+            loadStudents();
+        }
+        
+        async function deleteClass(classId, className) {
+            if (!confirm(`确定要删除班级「${className}」吗？\n该班级的所有学生和通知数据都会被删除。`)) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/teacher/class/${classId}`, {
+                    method: 'DELETE'
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showToast('删除成功！', 'success');
+                    loadClasses();
+                } else {
+                    showToast(result.message || '删除失败', 'error');
+                }
+            } catch (error) {
+                console.error('删除班级失败:', error);
+                showToast('网络错误，请稍后重试', 'error');
+            }
+        }
+        
+        async function loadClassSelectForStudents() {
+            try {
+                const response = await fetch('/teacher/classes');
+                const result = await response.json();
+                
+                const select = document.getElementById('studentClassSelect');
+                
+                if (result.success && result.classes.length > 0) {
+                    select.innerHTML = '<option value="">请选择班级</option>' + 
+                        result.classes.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+                    
+                    if (currentClassId) {
+                        select.value = currentClassId;
+                        loadStudents();
+                    }
+                } else {
+                    select.innerHTML = '<option value="">请先创建班级</option>';
+                }
+            } catch (error) {
+                console.error('加载班级列表失败:', error);
+            }
+        }
+        
+        async function loadClassSelectForCreate() {
+            try {
+                const response = await fetch('/teacher/classes');
+                const result = await response.json();
+                
+                const select = document.getElementById('createClassSelect');
+                
+                if (result.success && result.classes.length > 0) {
+                    select.innerHTML = '<option value="">请选择班级</option>' + 
+                        result.classes.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+                } else {
+                    select.innerHTML = '<option value="">请先创建班级</option>';
+                }
+            } catch (error) {
+                console.error('加载班级列表失败:', error);
+            }
+        }
+        
+        async function loadStudents() {
+            const classId = document.getElementById('studentClassSelect').value;
+            
+            if (!classId) {
+                document.getElementById('studentList').innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">👥</div>
+                        <p>请先选择班级</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/teacher/class/${classId}/students`);
+                const result = await response.json();
+                
+                const container = document.getElementById('studentList');
+                
+                if (result.success && result.students.length > 0) {
+                    container.innerHTML = `
+                        <table class="student-table">
+                            <thead>
+                                <tr>
+                                    <th>姓名</th>
+                                    <th>家长称呼</th>
+                                    <th>联系电话</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${result.students.map(s => `
+                                    <tr>
+                                        <td>${escapeHtml(s.name)}</td>
+                                        <td>${escapeHtml(s.parent_name || '-')}</td>
+                                        <td>${escapeHtml(s.parent_phone || '-')}</td>
+                                        <td>
+                                            <button class="btn btn-danger btn-small" onclick="deleteStudent(${s.id}, '${escapeHtml(s.name)}')">删除</button>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    `;
+                } else {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-state-icon">👥</div>
+                            <p>暂无学生，点击上方按钮添加</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('加载学生失败:', error);
+                showToast('加载学生失败', 'error');
+            }
+        }
+        
+        async function deleteStudent(studentId, studentName) {
+            if (!confirm(`确定要删除学生「${studentName}」吗？`)) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/teacher/student/${studentId}`, {
+                    method: 'DELETE'
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showToast('删除成功！', 'success');
+                    loadStudents();
+                } else {
+                    showToast(result.message || '删除失败', 'error');
+                }
+            } catch (error) {
+                console.error('删除学生失败:', error);
+                showToast('网络错误，请稍后重试', 'error');
+            }
+        }
+        
+        async function loadNotifications() {
+            try {
+                const response = await fetch('/teacher/notifications');
+                const result = await response.json();
+                
+                const container = document.getElementById('notificationList');
+                
+                if (result.success && result.notifications.length > 0) {
+                    container.innerHTML = result.notifications.map(n => `
+                        <div class="notification-item">
+                            <div class="notification-title">${escapeHtml(n.title)}</div>
+                            <div class="notification-meta">${escapeHtml(n.class_name)} · ${n.created_at}</div>
+                            <div class="notification-stats">
+                                <span class="stat-badge confirmed">✓ ${n.confirmed_count} 已确认</span>
+                                <span class="stat-badge unconfirmed">✗ ${n.total_count - n.confirmed_count} 未确认</span>
+                            </div>
+                            <div class="btn-group">
+                                <button class="btn btn-outline btn-small" onclick="viewDetail(${n.id})">查看详情</button>
+                                <button class="btn btn-outline btn-small" onclick="copyShareLink('${n.share_token}')">复制链接</button>
+                                <button class="btn btn-danger btn-small" onclick="deleteNotification(${n.id}, '${escapeHtml(n.title)}')">删除</button>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-state-icon">📋</div>
+                            <p>暂无通知记录</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('加载通知失败:', error);
+                showToast('加载通知失败', 'error');
+            }
+        }
+        
+        function viewDetail(notificationId) {
+            window.location.href = `/teacher/notification/${notificationId}`;
+        }
+        
+        function copyShareLink(shareToken) {
+            const baseUrl = window.location.origin;
+            const link = `${baseUrl}/confirm/${shareToken}`;
+            
+            navigator.clipboard.writeText(link).then(() => {
+                showToast('链接已复制到剪贴板！', 'success');
+            }).catch(() => {
+                showToast('复制失败，请手动复制', 'error');
+            });
+        }
+        
+        async function deleteNotification(notificationId, title) {
+            if (!confirm(`确定要删除通知「${title}」吗？`)) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/teacher/notification/${notificationId}`, {
+                    method: 'DELETE'
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showToast('删除成功！', 'success');
+                    loadNotifications();
+                } else {
+                    showToast(result.message || '删除失败', 'error');
+                }
+            } catch (error) {
+                console.error('删除通知失败:', error);
+                showToast('网络错误，请稍后重试', 'error');
+            }
+        }
+        
+        document.getElementById('addClassForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('className').value.trim();
+            const schoolYear = document.getElementById('classSchoolYear').value;
+            const semester = document.getElementById('classSemester').value;
+            
+            if (!name || !schoolYear || !semester) {
+                showToast('请填写完整信息', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/teacher/class', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, school_year: schoolYear, semester: parseInt(semester) })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showToast('班级创建成功！', 'success');
+                    closeModal('addClassModal');
+                    document.getElementById('className').value = '';
+                    loadClasses();
+                } else {
+                    showToast(result.message || '创建失败', 'error');
+                }
+            } catch (error) {
+                console.error('创建班级失败:', error);
+                showToast('网络错误，请稍后重试', 'error');
+            }
+        });
+        
+        document.getElementById('addStudentForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const classId = document.getElementById('studentClassSelect').value;
+            const name = document.getElementById('studentName').value.trim();
+            const parentName = document.getElementById('studentParentName').value.trim();
+            const phone = document.getElementById('studentPhone').value.trim();
+            
+            if (!classId || !name) {
+                showToast('请选择班级并填写学生姓名', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/teacher/class/${classId}/student`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, parent_name: parentName, parent_phone: phone })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showToast('学生添加成功！', 'success');
+                    closeModal('addStudentModal');
+                    document.getElementById('studentName').value = '';
+                    document.getElementById('studentParentName').value = '';
+                    document.getElementById('studentPhone').value = '';
+                    loadStudents();
+                } else {
+                    showToast(result.message || '添加失败', 'error');
+                }
+            } catch (error) {
+                console.error('添加学生失败:', error);
+                showToast('网络错误，请稍后重试', 'error');
+            }
+        });
+        
+        document.getElementById('createNotificationForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const classId = document.getElementById('createClassSelect').value;
+            const title = document.getElementById('createTitle').value.trim();
+            const content = document.getElementById('createContent').value.trim();
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            
+            if (!classId || !title || !content) {
+                showToast('请填写完整信息', 'error');
+                return;
+            }
+            
+            submitBtn.disabled = true;
+            submitBtn.textContent = '发布中...';
+            
+            try {
+                const response = await fetch('/teacher/notification', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ class_id: parseInt(classId), title, content })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    const baseUrl = window.location.origin;
+                    currentShareLink = `${baseUrl}/confirm/${result.share_token}`;
+                    document.getElementById('shareLink').textContent = currentShareLink;
+                    openModal('shareModal');
+                    
+                    document.getElementById('createTitle').value = '';
+                    document.getElementById('createContent').value = '';
+                } else {
+                    showToast(result.message || '发布失败', 'error');
+                }
+            } catch (error) {
+                console.error('发布通知失败:', error);
+                showToast('网络错误，请稍后重试', 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = '发布通知';
+            }
+        });
+        
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.classList.remove('active');
+                }
+            });
+        });
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSchoolYears();
+            loadClasses();
+        });
+    </script>
+</body>
+</html>

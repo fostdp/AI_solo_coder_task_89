@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>通知确认</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f5f5f5;
+            padding: 0;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+            margin: -20px -20px 20px -20px;
+            border-radius: 0 0 20px 20px;
+        }
+        
+        .header-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+        
+        .header-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .header-subtitle {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+        
+        .notification-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+        
+        .notification-meta {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .notification-content {
+            font-size: 15px;
+            color: #555;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        
+        .form-section {
+            margin-top: 20px;
+        }
+        
+        .form-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .form-title::before {
+            content: '';
+            width: 4px;
+            height: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin-right: 10px;
+            border-radius: 2px;
+        }
+        
+        .form-group {
+            margin-bottom: 18px;
+        }
+        
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: #555;
+            margin-bottom: 8px;
+        }
+        
+        .form-label .required {
+            color: #f44336;
+            margin-left: 3px;
+        }
+        
+        .form-input, .form-select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
+        }
+        
+        .form-input::placeholder {
+            color: #ccc;
+        }
+        
+        .form-select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23666' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            padding-right: 40px;
+        }
+        
+        .divider-text {
+            display: flex;
+            align-items: center;
+            margin: 20px 0;
+            font-size: 13px;
+            color: #999;
+        }
+        
+        .divider-text::before,
+        .divider-text::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #e0e0e0;
+        }
+        
+        .divider-text span {
+            padding: 0 15px;
+        }
+        
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            font-size: 17px;
+            font-weight: 600;
+            color: white;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        .btn:active {
+            transform: scale(0.98);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .btn-outline {
+            background: transparent;
+            color: #667eea;
+            border: 1px solid #667eea;
+            padding: 12px;
+            font-size: 14px;
+            margin-top: 15px;
+        }
+        
+        .btn-outline:active {
+            background: rgba(102, 126, 234, 0.05);
+        }
+        
+        .success-card {
+            display: none;
+            text-align: center;
+            padding: 30px 20px;
+        }
+        
+        .success-card.show {
+            display: block;
+        }
+        
+        .success-icon {
+            font-size: 60px;
+            margin-bottom: 15px;
+        }
+        
+        .success-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #4CAF50;
+            margin-bottom: 10px;
+        }
+        
+        .success-message {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: rgba(0, 0, 0, 0.85);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            z-index: 1000;
+            transition: transform 0.3s;
+        }
+        
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+        
+        .toast.error {
+            background: #f44336;
+        }
+        
+        .toast.success {
+            background: #4CAF50;
+        }
+        
+        .hint-text {
+            font-size: 12px;
+            color: #999;
+            text-align: center;
+            margin-top: 15px;
+        }
+        
+        .student-list-quick {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .student-quick-btn {
+            padding: 12px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            background: white;
+            font-size: 14px;
+            color: #333;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+        
+        .student-quick-btn:hover, .student-quick-btn.active {
+            border-color: #667eea;
+            background: #f5f3ff;
+            color: #667eea;
+        }
+        
+        .quick-select-label {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        
+        @media (max-width: 400px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .header {
+                margin: -15px -15px 15px -15px;
+                padding: 25px 15px;
+            }
+            
+            .header-title {
+                font-size: 18px;
+            }
+            
+            .card {
+                padding: 15px;
+            }
+            
+            .notification-title {
+                font-size: 16px;
+            }
+            
+            .form-title {
+                font-size: 15px;
+            }
+            
+            .btn {
+                padding: 14px;
+                font-size: 16px;
+            }
+            
+            .student-list-quick {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-icon">📢</div>
+            <div class="header-title">{{ notification.class_name }}</div>
+            <div class="header-subtitle">通知确认</div>
+        </div>
+        
+        <div class="card">
+            <h1 class="notification-title">{{ notification.title }}</h1>
+            <div class="notification-meta">发布时间：{{ notification.created_at }}</div>
+            <div class="notification-content">{{ notification.content }}</div>
+        </div>
+        
+        <div id="formCard" class="card">
+            <div class="form-title">确认已读</div>
+            
+            {% if students and students|length > 0 %}
+            <div class="form-group">
+                <label class="quick-select-label">快速选择孩子姓名：</label>
+                <div class="student-list-quick">
+                    {% for s in students %}
+                    <button type="button" class="student-quick-btn" data-student-id="{{ s.id }}" data-student-name="{{ s.name }}" data-parent-name="{{ s.parent_name or '' }}" onclick="selectStudent(this)">
+                        {{ s.name }}{% if s.parent_name %}（{{ s.parent_name }}）{% endif %}
+                    </button>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <div class="divider-text"><span>或手动输入</span></div>
+            {% endif %}
+            
+            <form id="confirmForm">
+                <input type="hidden" id="selectedStudentId" name="student_id">
+                
+                <div class="form-group">
+                    <label class="form-label">
+                        孩子姓名<span class="required">*</span>
+                    </label>
+                    <input 
+                        type="text" 
+                        id="studentName" 
+                        name="student_name"
+                        class="form-input" 
+                        placeholder="请输入孩子姓名"
+                    >
+                </div>
+                <div class="form-group">
+                    <label class="form-label">
+                        您的称呼（选填）
+                    </label>
+                    <input 
+                        type="text" 
+                        id="parentName" 
+                        name="parent_name"
+                        class="form-input" 
+                        placeholder="如：张三爸爸、李四妈妈"
+                    >
+                </div>
+                <button type="submit" id="submitBtn" class="btn">确认已读</button>
+                <p class="hint-text">确认后老师将看到您的已读记录</p>
+            </form>
+            
+            <button class="btn btn-outline" onclick="goToParentPortal()">查看我的历史通知</button>
+        </div>
+        
+        <div id="successCard" class="card success-card">
+            <div class="success-icon">✅</div>
+            <div class="success-title">确认成功！</div>
+            <div class="success-message" id="successMessage">您的已读确认已提交，老师已收到通知。</div>
+            <button class="btn" onclick="goToParentPortal()">查看我的历史通知</button>
+            <button class="btn btn-outline" onclick="location.reload()">重新确认</button>
+        </div>
+    </div>
+    
+    <div id="toast" class="toast"></div>
+    
+    <script>
+        function showToast(message, type = 'error') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast ${type} show`;
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+        
+        function selectStudent(btn) {
+            document.querySelectorAll('.student-quick-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            
+            const studentId = btn.dataset.studentId;
+            const studentName = btn.dataset.studentName;
+            const parentName = btn.dataset.parentName;
+            
+            document.getElementById('selectedStudentId').value = studentId;
+            document.getElementById('studentName').value = studentName;
+            document.getElementById('parentName').value = parentName;
+        }
+        
+        function goToParentPortal() {
+            const studentName = document.getElementById('studentName').value.trim();
+            
+            if (studentName) {
+                window.location.href = `/parent?student_name=${encodeURIComponent(studentName)}`;
+            } else {
+                window.location.href = '/parent';
+            }
+        }
+        
+        document.getElementById('confirmForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const studentId = document.getElementById('selectedStudentId').value;
+            const studentName = document.getElementById('studentName').value.trim();
+            const parentName = document.getElementById('parentName').value.trim();
+            const submitBtn = document.getElementById('submitBtn');
+            
+            if (!studentId && !studentName) {
+                showToast('请选择或输入孩子姓名', 'error');
+                return;
+            }
+            
+            submitBtn.disabled = true;
+            submitBtn.textContent = '提交中...';
+            
+            try {
+                const formData = new FormData();
+                if (studentId) formData.append('student_id', studentId);
+                formData.append('student_name', studentName);
+                formData.append('parent_name', parentName);
+                
+                const response = await fetch(window.location.href, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    document.getElementById('formCard').style.display = 'none';
+                    document.getElementById('successCard').classList.add('show');
+                    
+                    const nameText = studentName + (parentName ? `（${parentName}）` : '');
+                    document.getElementById('successMessage').textContent = 
+                        `${nameText} 家长，您的已读确认已提交，老师已收到通知。`;
+                } else {
+                    showToast(result.message || '提交失败', 'error');
+                }
+            } catch (error) {
+                showToast('网络错误，请稍后重试', 'error');
+                console.error(error);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = '确认已读';
+            }
+        });
+    </script>
+</body>
+</html>

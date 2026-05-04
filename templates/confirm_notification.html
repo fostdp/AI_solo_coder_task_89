@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>通知确认</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f5f5f5;
+            padding: 0;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+            margin: -20px -20px 20px -20px;
+            border-radius: 0 0 20px 20px;
+        }
+        
+        .header-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+        
+        .header-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .header-subtitle {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+        
+        .notification-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+        
+        .notification-meta {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .notification-content {
+            font-size: 15px;
+            color: #555;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        
+        .form-section {
+            margin-top: 20px;
+        }
+        
+        .form-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .form-title::before {
+            content: '';
+            width: 4px;
+            height: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin-right: 10px;
+            border-radius: 2px;
+        }
+        
+        .form-group {
+            margin-bottom: 18px;
+        }
+        
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: #555;
+            margin-bottom: 8px;
+        }
+        
+        .form-label .required {
+            color: #f44336;
+            margin-left: 3px;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
+        }
+        
+        .form-input::placeholder {
+            color: #ccc;
+        }
+        
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            font-size: 17px;
+            font-weight: 600;
+            color: white;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        .btn:active {
+            transform: scale(0.98);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .btn-success {
+            display: none;
+            text-align: center;
+            padding: 30px 20px;
+        }
+        
+        .btn-success.show {
+            display: block;
+        }
+        
+        .success-icon {
+            font-size: 60px;
+            margin-bottom: 15px;
+        }
+        
+        .success-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #4CAF50;
+            margin-bottom: 10px;
+        }
+        
+        .success-message {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.6;
+        }
+        
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: rgba(0, 0, 0, 0.85);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            z-index: 1000;
+            transition: transform 0.3s;
+        }
+        
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+        
+        .toast.error {
+            background: #f44336;
+        }
+        
+        .toast.success {
+            background: #4CAF50;
+        }
+        
+        .hint-text {
+            font-size: 12px;
+            color: #999;
+            text-align: center;
+            margin-top: 15px;
+        }
+        
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 20px 0;
+        }
+        
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #f0f0f0;
+        }
+        
+        .divider span {
+            padding: 0 15px;
+            font-size: 12px;
+            color: #999;
+        }
+        
+        .confirmed-list {
+            margin-top: 10px;
+        }
+        
+        .confirmed-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #f5f5f5;
+        }
+        
+        .confirmed-item:last-child {
+            border-bottom: none;
+        }
+        
+        .avatar {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 13px;
+            font-weight: 600;
+            margin-right: 10px;
+        }
+        
+        .confirmed-name {
+            font-size: 14px;
+            color: #333;
+        }
+        
+        .confirmed-time {
+            font-size: 11px;
+            color: #999;
+            margin-left: auto;
+        }
+        
+        .check-icon {
+            color: #4CAF50;
+            font-size: 14px;
+            margin-left: 5px;
+        }
+        
+        @media (max-width: 400px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .header {
+                margin: -15px -15px 15px -15px;
+                padding: 25px 15px;
+            }
+            
+            .header-title {
+                font-size: 18px;
+            }
+            
+            .card {
+                padding: 15px;
+            }
+            
+            .notification-title {
+                font-size: 16px;
+            }
+            
+            .form-title {
+                font-size: 15px;
+            }
+            
+            .btn {
+                padding: 14px;
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-icon">📢</div>
+            <div class="header-title">班级通知确认</div>
+            <div class="header-subtitle">请查看通知后确认已读</div>
+        </div>
+        
+        <div class="card">
+            <h1 class="notification-title">{{ notification.title }}</h1>
+            <div class="notification-meta">发布时间：{{ notification.created_at }}</div>
+            <div class="notification-content">{{ notification.content }}</div>
+        </div>
+        
+        <div id="formCard" class="card">
+            <div class="form-title">确认已读</div>
+            <form id="confirmForm">
+                <div class="form-group">
+                    <label class="form-label">
+                        孩子姓名<span class="required">*</span>
+                    </label>
+                    <input 
+                        type="text" 
+                        id="studentName" 
+                        class="form-input" 
+                        placeholder="请输入孩子姓名"
+                        required
+                    >
+                </div>
+                <div class="form-group">
+                    <label class="form-label">
+                        您的称呼（选填）
+                    </label>
+                    <input 
+                        type="text" 
+                        id="parentName" 
+                        class="form-input" 
+                        placeholder="如：张三爸爸、李四妈妈"
+                    >
+                </div>
+                <button type="submit" id="submitBtn" class="btn">确认已读</button>
+                <p class="hint-text">确认后老师将看到您的已读记录</p>
+            </form>
+        </div>
+        
+        <div id="successCard" class="card btn-success">
+            <div class="success-icon">✅</div>
+            <div class="success-title">确认成功！</div>
+            <div class="success-message" id="successMessage">您的已读确认已提交，老师已收到通知。</div>
+        </div>
+        
+        <div id="confirmedCard" class="card" style="display: none;">
+            <div class="divider">
+                <span>其他家长确认情况</span>
+            </div>
+            <div id="confirmedList" class="confirmed-list">
+            </div>
+        </div>
+    </div>
+    
+    <div id="toast" class="toast"></div>
+    
+    <script>
+        function showToast(message, type = 'error') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast ${type} show`;
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+        
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        document.getElementById('confirmForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const studentName = document.getElementById('studentName').value.trim();
+            const parentName = document.getElementById('parentName').value.trim();
+            const submitBtn = document.getElementById('submitBtn');
+            
+            if (!studentName) {
+                showToast('请输入孩子姓名', 'error');
+                return;
+            }
+            
+            submitBtn.disabled = true;
+            submitBtn.textContent = '提交中...';
+            
+            try {
+                const formData = new FormData();
+                formData.append('student_name', studentName);
+                formData.append('parent_name', parentName);
+                
+                const response = await fetch(window.location.href, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    document.getElementById('formCard').style.display = 'none';
+                    document.getElementById('successCard').classList.add('show');
+                    
+                    const nameText = parentName ? `${studentName}（${parentName}）` : studentName;
+                    document.getElementById('successMessage').textContent = 
+                        `${nameText} 家长，您的已读确认已提交，老师已收到通知。`;
+                    
+                    loadConfirmedList();
+                } else {
+                    showToast(result.message || '提交失败', 'error');
+                }
+            } catch (error) {
+                showToast('网络错误，请稍后重试', 'error');
+                console.error(error);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = '确认已读';
+            }
+        });
+        
+        async function loadConfirmedList() {
+            try {
+                const path = window.location.pathname;
+                const match = path.match(/\/confirm\/([a-zA-Z0-9]+)/);
+                if (!match) return;
+                
+                const shareToken = match[1];
+                
+                const response = await fetch(`/api/confirmations/${shareToken}`);
+                const result = await response.json();
+                
+                if (result.success && result.confirmations.length > 0) {
+                    const container = document.getElementById('confirmedList');
+                    const confirmedCard = document.getElementById('confirmedCard');
+                    
+                    container.innerHTML = result.confirmations.map(c => {
+                        const firstChar = c.student_name.charAt(0);
+                        const parentText = c.parent_name ? `（${c.parent_name}）` : '';
+                        return `
+                            <div class="confirmed-item">
+                                <div class="avatar">${firstChar}</div>
+                                <span class="confirmed-name">${escapeHtml(c.student_name)}${parentText}</span>
+                                <span class="confirmed-time">${c.confirmed_at}</span>
+                                <span class="check-icon">✓</span>
+                            </div>
+                        `;
+                    }).join('');
+                    
+                    confirmedCard.style.display = 'block';
+                }
+            } catch (error) {
+                console.error('加载确认列表失败:', error);
+            }
+        }
+    </script>
+</body>
+</html>
